@@ -1,14 +1,21 @@
-h1. Motivation
+# Motivation
 
-h2. The current situation
+## The current situation
 
 The client application and the server application communicate using java objects.
 
-`
+```java
+private static ObjectOutputStream out; 
 out = new ObjectOutputStream(socket.getOutputStream());
-`
+GenericMessage message = new GenericMessage();
+out.writeObject(message);
+```
 
-h1. Motivation
-This is a small tutorial for the case we want to transform all message objects that are sent from client to server to a JSON.
+```java
+private static ObjectInputStream in;
+in = new ObjectInputStream(socket.getInputStream());
+GenericMessage message = (GenericMessage) in.readObject();
+```
+
 
 
