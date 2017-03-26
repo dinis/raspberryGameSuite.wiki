@@ -94,20 +94,23 @@ public class AuthenticatedMessage implements GenericMessage {
 }
 ```
 
-### Sending messages 
+### Sending a message 
+
+In order to send a message through a TCP/IP socket we do the following:
 
 ```java
 private static ObjectOutputStream out; 
 out = new ObjectOutputStream(socket.getOutputStream());
-GenericMessage message = new GenericMessage();
+GenericMessage message = new LoginRequest("UserName", "Password");
 out.writeObject(message);
 ```
+
+### Receiving a message
+
+If we want to receive a message, we just need to read the input, of course there could be some exceptions that we are not writing here.
 
 ```java
 private static ObjectInputStream in;
 in = new ObjectInputStream(socket.getInputStream());
 GenericMessage message = (GenericMessage) in.readObject();
 ```
-
-
-
