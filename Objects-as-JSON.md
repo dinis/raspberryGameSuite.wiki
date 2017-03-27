@@ -134,7 +134,7 @@ Perhaps will be ugly, but at least possible.
 
 # The solution
 
-## The toolava
+## The tool
 
 We use **jackson**. And we should add it *graddle* (or *maven*), adding to dependencies 
 
