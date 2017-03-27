@@ -334,4 +334,121 @@ public class MessagesIdResolver implements TypeIdResolver {
 
 ## The other messages
 
-### The **UserMessage**
+Being, an abstract message, **UserMessage** is not changed:
+
+```java
+package pt.dinis.common.messages.user;
+import pt.dinis.common.messages.GenericMessage;
+
+public abstract class UserMessage implements GenericMessage {
+    public enum AnswerType{SUCCESS, ERROR}
+}
+```
+
+But **LoginRequest** is not abstract, and therefore we should tell the *encode*/*decode* methods to use the constructor and its arguments, using *JsonCreator* and *JsonProperty*. Exemple:
+
+```java
+package pt.dinis.common.messages.user;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
+public class LoginRequest extends UserMessage {
+    private String name;
+    private String password;
+
+    @JsonCreator
+    public LoginRequest(@JsonProperty("name") String name, @JsonProperty("password") String password) {
+        if (name == null) throw new IllegalArgumentException("Name cannot be null");
+        this.name = name;
+        if (password == null) throw new IllegalArgumentException("Password cannot be null");
+        this.password = password;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    @Override
+    public Direction getDirection() {
+        return Direction.CLIENT_TO_SERVER;
+    }
+}
+``` 
+
+Apparently, this would be not necessary if we have *set* methods, but we had decided to avoid them.
+
+Just for the sake of completeness, let us write the **AuthenticatedMessage**, which suffer the exact same transformation:
+
+```java
+package pt.dinis.common.messages;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
+public class AuthenticatedMessage implements GenericMessage {
+     private GenericMessage message;
+     private String token;
+
+     @JsonCreator
+     public AuthenticatedMessage(@JsonProperty("message") GenericMessage message, @JsonProperty("token") String token) {
+          if (message == null) throw new IllegalArgumentException();
+          this.message = message;
+          this.token = token;
+     }
+
+     public GenericMessage getMessage() {
+          return message;
+     }
+
+     public String getToken() {
+          return token;
+     }
+
+     public boolean isAuthenticated() {
+          return (token != null);
+     }
+
+     @Override
+     public Direction getDirection() {
+          return message.getDirection();
+     }
+}
+``` 
+
+## The result
+
+The **LoginRequest** message becomes:
+
+```json
+{
+  "user.LoginRequest":
+  {
+    "name":"name",
+    "password":"pass"
+  }
+}
+```
+
+and the **AuthenticatedMessage** enveloping the LoginRequest;
+
+```json
+{
+  "AuthenticatedMessage":
+  {
+    "message":
+    {
+      "user.LoginRequest":
+      {
+        "name":"name",
+        "password":"pass"
+      }
+    },
+    "token":"token"
+  }
+}
+```
+
+In fact, the library writes one line JSON, but it was formatted here just to clarity.
