@@ -452,3 +452,51 @@ and the **AuthenticatedMessage** enveloping the LoginRequest;
 ```
 
 In fact, the library writes one line JSON, but it was formatted here just to clarity.
+
+## Tests
+
+As final remark, we should test if we can encode and decode, therefore we can create a battery of tests:
+
+```java
+package pt.dinis;
+import junit.framework.Test;
+import junit.framework.TestCase;
+import junit.framework.TestSuite;
+import pt.dinis.common.messages.AuthenticatedMessage;
+import pt.dinis.common.messages.GenericMessage;
+import pt.dinis.common.messages.MessagesUtils;
+import pt.dinis.common.messages.user.*;
+import java.io.IOException;
+
+public class JacksonTest extends TestCase {
+    public JacksonTest(String testName) {
+        super(testName);
+    }
+
+    public static Test suite() {
+        return new TestSuite(JacksonTest.class);
+    }
+
+    public void testLoginRequest() throws IOException {
+        LoginRequest message = new LoginRequest("name", "pass");
+        GenericMessage newMessage = encodeDecodeObject(message);
+        assertTrue(newMessage.toString().equals(message.toString()));
+    }
+
+    public void testAuthenticatedLoginRequest() throws IOException {
+        AuthenticatedMessage message = new AuthenticatedMessage(new LoginRequest("name", "pass"), "token");
+        GenericMessage newMessage = encodeDecodeObject(authenticatedMessage);
+        assertTrue(newMessage.toString().equals(message.toString()));
+        assertEquals(message.getToken(), ((AuthenticatedMessage) newMessage).getToken());
+    }
+
+    private GenericMessage encodeDecodeObject(GenericMessage message) throws IOException {
+        String json = MessagesUtils.encode(message);
+        GenericMessage genericMessage = MessagesUtils.decode(json);
+        return genericMessage;
+    }
+}
+```
+
+In order this to work, all *toString* should be override to include all the items.
+In fact, the *toString* of the **AuthenticatedMessage** does not include the token, that's why we test it in separate. 
