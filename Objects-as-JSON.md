@@ -191,4 +191,42 @@ public class MessagesUtils {
 
 The first time we call a *encode* or *decode* method, it gets an ObjectMapper and saves it in a variable mapper.
 
-## Bla
+## Sending a message
+
+In order to send a message we need to transform it before send, as shown here:
+
+```java
+private static PrintWriter out;
+out = new PrintWriter(socket.getOutputStream(), true);
+out.println(MessagesUtils.encode(message));
+```
+
+## Receiving a message
+
+While receiving we need to transform it back to an object:
+
+```java
+private static BufferedReader in;
+in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+GenericMessage message = MessagesUtils.decode(in.readLine());
+```
+
+## Messages
+
+In order this to work, all messages should be changed. In fact the **GenericMessage** should become:
+
+```java
+package pt.dinis.common.messages;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import com.fasterxml.jackson.databind.annotation.JsonTypeIdResolver;
+import java.io.Serializable;
+
+@JsonTypeInfo(use = JsonTypeInfo.Id.CUSTOM, include = JsonTypeInfo.As.WRAPPER_OBJECT)
+@JsonTypeIdResolver(MessagesIdResolver.class)
+public interface GenericMessage extends Serializable {
+    enum Direction {SERVER_TO_CLIENT, CLIENT_TO_SERVER}
+    Direction getDirection();
+}
+```
+
+Without any annotations, the JSON would be created without any indication what is the java class.
