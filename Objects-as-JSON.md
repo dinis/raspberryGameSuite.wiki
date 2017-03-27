@@ -229,4 +229,8 @@ public interface GenericMessage extends Serializable {
 }
 ```
 
-Without any annotations, the JSON would be created without any indication what is the java class.
+Without any annotations, the JSON would be created without any indication what is the java class:
+
+```json
+{"name":"name","password":"pass"}
+```
