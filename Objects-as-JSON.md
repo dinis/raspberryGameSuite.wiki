@@ -142,3 +142,53 @@ We use **jackson**. And we should add it *graddle* (or *maven*), adding to depen
 compile group: 'com.fasterxml.jackson.core', name: 'jackson-databind', version: '2.8.7'
 ```
 
+## How to change from JSON and Object
+
+We need two static methods, one to decode from Json to GenericMessage and one do encode from GenericMessage to Json.
+The **MessageUtil** class looks like:
+
+```java
+package pt.dinis.common.messages;
+
+import com.fasterxml.jackson.annotation.JsonAutoDetect;
+import com.fasterxml.jackson.annotation.PropertyAccessor;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import java.io.IOException;
+
+public class MessagesUtils {
+    private static ObjectMapper mapper;
+
+    static private ObjectMapper getJSONMapper() {
+        ObjectMapper mapper = new ObjectMapper();
+        mapper.setVisibility(PropertyAccessor.ALL, JsonAutoDetect.Visibility.NONE);
+        mapper.setVisibility(PropertyAccessor.FIELD, JsonAutoDetect.Visibility.ANY);
+        mapper.configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
+        mapper.enableDefaultTyping();
+
+        return mapper;
+    }
+
+    static private ObjectMapper getMapper() {
+        if (mapper == null) {
+            mapper = getJSONMapper();
+        }
+        return mapper;
+    }
+
+    static public String encode(GenericMessage message) throws JsonProcessingException {
+        mapper = getMapper();
+        return mapper.writeValueAsString(message);
+    }
+
+    static public GenericMessage decode(String json) throws IOException {
+        mapper = getMapper();
+        return mapper.readValue(json, GenericMessage.class);
+    }
+}
+``` 
+
+The first time we call a *encode* or *decode* method, it gets an ObjectMapper and saves it in a variable mapper.
+
+## Bla
