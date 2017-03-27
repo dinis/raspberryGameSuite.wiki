@@ -114,3 +114,26 @@ private static ObjectInputStream in;
 in = new ObjectInputStream(socket.getInputStream());
 GenericMessage message = (GenericMessage) in.readObject();
 ```
+
+## The issue
+
+Imagine that we want to write the server in a different language, we cannot send/receive java objects easily.
+One possible solution should be write this messages into text, such that we can read in a different language.
+After trying protobuf and having some difficulties we study here the idea of automatically transforming all messages into  JSON.
+
+When we say automatically means that, we have to methods **ObjectToJson** and **JsonToObject** such that: 
+
+1. We build a LoginRequest object
+2. Using ObjectToJson, we transform the LoginRequest message to a JSON message
+3. We send the message as text
+4. Using JsonToObject, we transform the message back to a LoginRequest object
+5. We interpret the message as usual
+
+That way, later we can use a different client that can read Json files and communicate with server.
+Perhaps will be ugly, but at least possible.
+
+# The solution
+
+## The tool
+
+We use **jackson**.
