@@ -134,7 +134,7 @@ Perhaps will be ugly, but at least possible.
 
 # The solution
 
-## The tool
+## The toolava
 
 We use **jackson**. And we should add it *graddle* (or *maven*), adding to dependencies 
 
@@ -232,5 +232,106 @@ public interface GenericMessage extends Serializable {
 Without any annotations, the JSON would be created without any indication what is the java class:
 
 ```json
-{"name":"name","password":"pass"}
+{
+  "name":"name",
+  "password":"pass"
+}
 ```
+
+With
+```java
+@JsonTypeInfo(use = JsonTypeInfo.Id.CLASS, include = JsonTypeInfo.As.WRAPPER_OBJECT)
+```
+we tell our encode/decode methods to add the class name as a wrapper object, that is:
+```json
+{
+  "pt.dinis.common.messages.user.LoginRequest":
+  {
+    "name":"name",
+    "password":"pass"
+  }
+}
+```
+Actually, this is very ugly and we override this by a JsonTypeInfo.Id.CUSTOM method, that will be described in **MessagesIdResolver** as indicated by the other annotation
+```java
+@JsonTypeIdResolver(MessagesIdResolver.class)
+```
+
+## The custom resolver
+
+All messages are in a hierarchy rooted by the **GenericMessage**, which is also how it is kept on the filesystem, all files are in subfolders of the folder where **GenericMessage** is.
+Then, for any message that we sent, we erase the common path. 
+And for any message that we receive, we write back the common path, keeping the name short.
+
+The **MessagesIdResolver**:
+
+```java
+package pt.dinis.common.messages;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import com.fasterxml.jackson.databind.DatabindContext;
+import com.fasterxml.jackson.databind.JavaType;
+import com.fasterxml.jackson.databind.jsontype.TypeIdResolver;
+import com.fasterxml.jackson.databind.type.TypeFactory;
+import com.fasterxml.jackson.databind.util.ClassUtil;
+import java.io.IOException;
+
+public class MessagesIdResolver implements TypeIdResolver {
+    private static final String MESSAGE_PACKAGE = GenericMessage.class.getPackage().getName();
+    private JavaType mBaseType;
+
+    @Override
+    public void init(JavaType baseType)
+    {
+        mBaseType = baseType;
+    }
+
+    @Override
+    public JsonTypeInfo.Id getMechanism()
+    {
+        return JsonTypeInfo.Id.CUSTOM;
+    }
+
+    @Override
+    public String idFromValue(Object obj)
+    {
+        return idFromValueAndType(obj, obj.getClass());
+    }
+
+    @Override
+    public String idFromBaseType()
+    {
+        return idFromValueAndType(null, mBaseType.getRawClass());
+    }
+
+    @Override
+    public JavaType typeFromId(DatabindContext context, String id) throws IOException {
+        Class<?> clazz;
+        String clazzName = MESSAGE_PACKAGE + "." + id;
+        try {
+            clazz = TypeFactory.defaultInstance().findClass(clazzName);
+        } catch (ClassNotFoundException e) {
+            throw new IllegalStateException("cannot find class '" + clazzName + "'");
+        }
+        return TypeFactory.defaultInstance().constructSpecializedType(mBaseType, clazz);
+    }
+
+    @Override
+    public String getDescForKnownTypeIds() {
+        return null;
+    }
+
+    @Override
+    public String idFromValueAndType(Object obj, Class<?> clazz)
+    {
+        String name = clazz.getName();
+        if ( name.startsWith(MESSAGE_PACKAGE) ) {
+            return name.substring(MESSAGE_PACKAGE.length() + 1);
+        }
+        throw new IllegalStateException("class " + clazz + " is not in the package " + MESSAGE_PACKAGE);
+    }
+}
+```
+
+## The other messages
+
+### The **UserMessage**
