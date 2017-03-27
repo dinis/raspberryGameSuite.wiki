@@ -136,4 +136,9 @@ Perhaps will be ugly, but at least possible.
 
 ## The tool
 
-We use **jackson**.
+We use **jackson**. And we should add it *graddle* (or *maven*), adding to dependencies 
+
+```java
+compile group: 'com.fasterxml.jackson.core', name: 'jackson-databind', version: '2.8.7'
+```
+
