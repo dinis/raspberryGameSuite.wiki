@@ -30,3 +30,17 @@ The chosen example was Tic Tac Toe, know by Galo in our country.
 # Programming steps
 * Create tasks
 * Make code
+
+# General structure
+A specific game is represented by a string in the BD and a enumerate in Java, something like: TicTacToe.
+This information should be omnipresent in the communication and useful to understand which game are we playing.
+
+## BD structure: games
+Each past, present or (possibly) future game should be an entry on table *games*:
+||game || table ||
+| id | key or the table |
+| user_id | user that created the game |
+| game_type | string representing the game, like TicTacToe |
+| status | status of invitation: inviting; rejected; running; finish |
+| creation_date | date of creation |
+
