@@ -37,7 +37,9 @@ This information should be omnipresent in the communication and useful to unders
 
 ## BD structure: games
 Each past, present or (possibly) future game should be an entry on table *games*:
-||game || table ||
+
+|game | table |
+| ---- | ---- |
 | id | key or the table |
 | user_id | user that created the game |
 | game_type | string representing the game, like TicTacToe |
