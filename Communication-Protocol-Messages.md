@@ -10,6 +10,10 @@
 
 * get
 
+> login a temporary fake user
+
+* login _id_
+
 > logout a client
 
 * logout _id_
