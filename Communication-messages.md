@@ -1,5 +1,6 @@
-# Content
 All possible communications messages exchanged between server and clients.
+
+## Super messages
 
 ### GenericMessage
 > It is an **interface** with two enums and a method to implement. This one is the mother of all message. Any message has to implement it.
