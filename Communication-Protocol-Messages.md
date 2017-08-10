@@ -1,19 +1,36 @@
-> authenticate a user
+> display help message with possible commands
 
-* login _username_ _password_
+* help
 
-> exit of a user account
+> show clients information
 
-* logout _hash_
+* info
 
-> send a message to server
+> show a client's list
 
-* message _hash_ _message_
+* get
 
-> send a mesage to other user
+> logout a client
 
-* message _hash_ _message_ _otheruser_
+* logout _id_
 
-> clsoe the communication
+> close a communication with a client
 
-* close 
+* close _id_
+
+> sends a message to a client
+
+* message _id_ _text_
+
+> sends an error message to a client
+
+* error _id_ _text_
+
+> get a list of available  games
+
+* games
+
+> kill the server
+
+* exit 
+
